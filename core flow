@@ -1,0 +1,321 @@
+# Road SOS — Core SOS Request Flow
+
+You are working on the existing Road SOS commercial emergency roadside assistance platform.
+## Objective
+
+Build the first complete core service flow:
+
+**SOS Request → Location → Provider Matching → Provider Alert → Provider Acceptance → Live Tracking → Job Completion**
+
+Do NOT rebuild the entire application. Work with the existing project structure, UI, dependencies, database architecture, authentication, and components wherever possible.
+
+Before making changes, inspect the existing codebase and understand its current architecture.
+
+## 1. Driver SOS Request
+
+Create or improve the driver's emergency SOS flow.
+
+The driver should be able to:
+
+* Open the SOS screen.
+* See their current location.
+* Request roadside assistance.
+* Select the emergency/service type:
+
+  * Vehicle breakdown
+  * Flat tyre
+  * Dead battery
+  * Out of fuel
+  * Accident
+  * Towing required
+  * Other
+* Add an optional description.
+* Confirm the request.
+* Submit the request.
+
+The interface must be professional, modern, responsive, commercial-grade, and suitable for a real roadside-assistance company.
+
+Do not use cartoon-style graphics.
+
+Use realistic UI patterns and clear emergency visual hierarchy.
+
+## 2. Location
+
+When an SOS request is created:
+
+* Request the driver's current GPS location.
+* Store latitude and longitude with the emergency request.
+* Display the driver's position on the map.
+* Handle location permission denial gracefully.
+* Show a clear error if location cannot be obtained.
+
+Do not fake GPS coordinates in production code.
+
+Create a clean abstraction for the location service so a real mapping/GPS provider can be connected if one is not already configured.
+
+## 3. Emergency Request Data
+
+Create or use the existing emergency-request model/schema.
+
+It should support fields similar to:
+
+* request ID
+* customer ID
+* service type
+* description
+* latitude
+* longitude
+* status
+* assigned provider ID
+* created timestamp
+* accepted timestamp
+* arrival timestamp
+* completed timestamp
+
+Use the project's existing database conventions rather than introducing a second database architecture.
+
+Possible statuses:
+
+* `pending`
+* `searching`
+* `assigned`
+* `accepted`
+* `en_route`
+* `arrived`
+* `in_progress`
+* `completed`
+* `cancelled`
+
+## 4. Provider Matching
+
+Implement the first provider-dispatch mechanism.
+
+When an SOS request is submitted:
+
+1. Find eligible nearby service providers.
+2. Prefer providers who:
+
+   * are verified
+   * are active
+   * are online/available
+   * provide the requested service
+   * are geographically close to the customer
+3. Rank suitable providers by distance.
+4. Assign the best available provider.
+
+Do not claim that a provider is actually available unless the existing backend/database confirms availability.
+
+Create the matching logic in a reusable service/module so it can later support more advanced dispatch rules.
+
+## 5. Provider Types
+
+The architecture must support these provider categories:
+
+* Mechanics
+* Tow trucks
+* Fuel delivery providers
+
+For this first implementation, focus on the provider type required by the selected SOS service.
+
+Do not build the entire fuel-delivery or towing system yet.
+
+Prepare the architecture so those services can be expanded later.
+
+## 6. Provider Alert
+
+When a provider is assigned:
+
+* Create an in-app job notification.
+* Show the new emergency request on the provider dashboard.
+* Display:
+
+  * emergency type
+  * customer location
+  * distance
+  * request time
+  * description
+* Provide:
+
+  * Accept
+  * Decline
+
+The notification architecture should be designed so real-time push notifications, SMS, and ring/audio alerts can be integrated later.
+
+Do not insert fake notification APIs or fake credentials.
+
+## 7. Provider Acceptance
+
+When the provider accepts:
+
+* Change request status to `accepted`.
+* Record the provider ID.
+* Record acceptance time.
+* Notify the customer.
+* Show the assigned provider to the customer.
+
+The customer should see useful provider information such as:
+
+* provider name
+* provider type
+* verification status
+* rating if available
+* vehicle information if available
+* contact/action buttons
+
+## 8. Live Tracking
+
+After provider acceptance:
+
+* Display the customer location.
+* Display the provider's current location if available.
+* Show the route/tracking interface.
+* Update provider location through the existing real-time architecture if one exists.
+* If real-time tracking infrastructure does not yet exist, create a clean service interface and clearly mark the integration point rather than pretending tracking is real.
+
+The architecture should be ready for future satellite/GPS-based real-time tracking.
+
+## 9. Job Completion
+
+Allow the provider to update the job:
+
+`accepted → en_route → arrived → in_progress → completed`
+
+When completed:
+
+* Save completion time.
+* Notify the customer.
+* Show a completed-job screen.
+* Prepare the request for the future invoice/payment/rating workflow.
+
+Do NOT implement full payment processing in this task.
+
+## 10. Customer Interface
+
+Create a clear emergency status screen showing:
+
+**SOS REQUESTED**
+
+→ Searching for provider
+
+→ Provider assigned
+
+→ Provider accepted
+
+→ Provider en route
+
+→ Provider arrived
+
+→ Rescue in progress
+
+→ Completed
+
+The customer should always know the current status.
+
+## 11. Provider Dashboard
+
+Add an active-job section where providers can see:
+
+* New requests
+* Accepted requests
+* En-route jobs
+* Arrived jobs
+* Active rescue jobs
+* Completed jobs
+
+Keep the existing dashboard design if one exists and integrate this functionality into it.
+
+## 12. Admin Visibility
+
+Add the necessary backend/admin data structures so administrators can see:
+
+* active SOS requests
+* request status
+* assigned provider
+* customer
+* provider
+* location
+* timestamps
+
+Do not redesign the entire admin dashboard in this task.
+
+## 13. Security
+
+Follow the existing authentication and authorization system.
+
+Customers must only be able to access their own requests.
+
+Providers must only be able to access jobs assigned to them.
+
+Administrative information must remain restricted to authorized administrators.
+
+Never expose:
+
+* API keys
+* database passwords
+* secret tokens
+* private credentials
+
+Do not hard-code secrets.
+
+## 14. Error Handling
+
+Handle:
+
+* location permission denied
+* location unavailable
+* no provider available
+* provider declines
+* provider becomes unavailable
+* network failure
+* request submission failure
+* duplicate SOS requests
+* unauthorized access
+
+Give users clear, professional error messages.
+
+## 15. Testing
+
+Before finishing:
+
+* Run the existing linting process.
+* Run available tests.
+* Test the SOS request flow.
+* Test provider matching.
+* Test provider acceptance.
+* Test status transitions.
+* Test authorization.
+* Test error states.
+
+Fix errors introduced by your changes.
+
+Do not remove existing functionality simply to make tests pass.
+
+## 16. Important Development Rules
+
+* Inspect the existing code before changing it.
+* Reuse existing components and services where appropriate.
+* Do not unnecessarily change the project's framework or dependencies.
+* Do not replace the existing database.
+* Do not create duplicate authentication systems.
+* Do not create fake production APIs.
+* Do not use hard-coded GPS locations.
+* Do not use mock providers as the final implementation.
+* If an external service is required but not configured, create a clear integration interface and document what configuration is required.
+* Maintain clean, modular, production-ready code.
+* Keep the existing Road SOS branding and professional visual direction.
+* Do not build unrelated features in this task.
+
+## Final Deliverables
+
+When finished, provide:
+
+1. A summary of files changed.
+2. A summary of functionality implemented.
+3. Database/schema changes.
+4. APIs/services created or modified.
+5. Tests performed.
+6. Any environment variables or external services that still need configuration.
+7. Any limitations or unfinished integrations.
+8. A recommended commit message.
+
+Most importantly, make the core flow actually work end-to-end within the capabilities and infrastructure already present in this repository.
